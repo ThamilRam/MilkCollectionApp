@@ -24,6 +24,13 @@ def read_entries(
 def create_entry(entry: schemas.DailyEntryCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     return crud.create_entry(db, entry)
 
+@router.put("/{entry_id}", response_model=schemas.DailyEntryResponse)
+def update_entry(entry_id: int, entry: schemas.DailyEntryCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    updated_entry = crud.update_entry(db, entry_id, entry)
+    if not updated_entry:
+        raise HTTPException(status_code=404, detail="Entry not found")
+    return updated_entry
+
 @router.post("/bulk", status_code=201)
 def create_bulk(entries: List[schemas.DailyEntryCreate], db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     count = crud.create_entries_bulk(db, entries)

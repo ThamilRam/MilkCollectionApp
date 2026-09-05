@@ -30,6 +30,20 @@ export const useMilkStore = defineStore('milk', {
       value: c.customer_id,
       label: `${c.customer_id} - ${c.name}`
     })),
+    customerGroups: (state) => ({
+      milkCustomers: state.customers
+        .filter(c => c.isMilkcustomer !== false)
+        .map(c => ({
+          value: c.customer_id,
+          label: `${c.customer_id} - ${c.name}`
+        })),
+      otherCustomers: state.customers
+        .filter(c => c.isMilkcustomer === false)
+        .map(c => ({
+          value: c.customer_id,
+          label: `${c.customer_id} - ${c.name}`
+        }))
+    }),
     milkCustomerOptions: (state) => state.customers
       .filter(c => c.isMilkcustomer !== false)
       .map(c => ({
@@ -80,6 +94,10 @@ export const useMilkStore = defineStore('milk', {
       const { data } = await axios.get(`${API_URL}/purchases`, { params: { customer_id: customerId } })
       this.purchases = data
     },
+    async fetchProductPurchases(productId) {
+      const { data } = await axios.get(`${API_URL}/purchases/product/${productId}`)
+      return data
+    },
     async createPurchase(purchase) {
       const { data } = await axios.post(`${API_URL}/purchases`, purchase)
       this.purchases.unshift(data)
@@ -89,6 +107,12 @@ export const useMilkStore = defineStore('milk', {
     },
     async updatePurchasePaid(id, paid) {
       const { data } = await axios.patch(`${API_URL}/purchases/${id}`, { paid })
+      const index = this.purchases.findIndex(item => item.id === id)
+      if (index !== -1) this.purchases[index] = data
+      return data
+    },
+    async updatePurchaseAmount(id, amount) {
+      const { data } = await axios.patch(`${API_URL}/purchases/${id}`, { amount })
       const index = this.purchases.findIndex(item => item.id === id)
       if (index !== -1) this.purchases[index] = data
       return data
@@ -110,6 +134,12 @@ export const useMilkStore = defineStore('milk', {
     },
     async createEntry(entry) {
       const { data } = await axios.post(`${API_URL}/daily-entries`, entry)
+      return data
+    },
+    async updateEntry(id, entry) {
+      const { data } = await axios.put(`${API_URL}/daily-entries/${id}`, entry)
+      const index = this.entries.findIndex(item => item.id === id)
+      if (index !== -1) this.entries[index] = data
       return data
     },
     async deleteEntry(id) {

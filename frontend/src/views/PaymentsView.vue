@@ -1,5 +1,14 @@
 <template>
   <div>
+    <div v-if="isExporting" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" role="status" aria-live="polite">
+      <div class="flex items-center gap-4 rounded-lg bg-white p-6 shadow-lg">
+        <svg class="h-6 w-6 animate-spin text-violet-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        <span class="text-sm text-gray-700">Exporting to Google Sheets...</span>
+      </div>
+    </div>
     <h1 class="text-2xl font-bold text-gray-900 mb-6">Payment Records</h1>
 
     <div class="bg-white rounded-xl shadow p-6 mb-6">
@@ -8,7 +17,7 @@
           <h3 class="text-lg font-semibold text-gray-900">Record Payment</h3>
           <p class="text-sm text-gray-500">Use the form below to add a payment. Values from the portal are pre-filled.</p>
         </div>
-        <div class="rounded-2xl bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+        <div class="rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
           <p class="font-semibold">Balance Due</p>
           <p class="mt-1 text-xl font-bold">₹{{ balanceDue.toFixed(2) }}</p>
         </div>
@@ -18,12 +27,19 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Customer</label>
           <select
             v-model="form.customer_id"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           >
             <option value="">Select Customer</option>
-            <option v-for="c in store.customerOptions" :key="c.value" :value="c.value">
-              {{ c.label }}
-            </option>
+            <optgroup v-if="store.customerGroups.milkCustomers.length" label="Milk Customers">
+              <option v-for="customer in store.customerGroups.milkCustomers" :key="customer.value" :value="customer.value">
+                {{ customer.label }}
+              </option>
+            </optgroup>
+            <optgroup v-if="store.customerGroups.otherCustomers.length" label="Other Customers">
+              <option v-for="customer in store.customerGroups.otherCustomers" :key="customer.value" :value="customer.value">
+                {{ customer.label }}
+              </option>
+            </optgroup>
           </select>
         </div>
         <div>
@@ -31,7 +47,7 @@
           <input
             type="date"
             v-model="form.from_date"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           />
         </div>
         <div>
@@ -39,7 +55,7 @@
           <input
             type="date"
             v-model="form.end_date"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           />
         </div>
         <div>
@@ -47,14 +63,14 @@
           <input
             type="number"
             v-model.number="form.recorded_amount"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
           <select
             v-model="form.status"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           >
             <option value="Paid">Paid</option>
             <option value="Part Paid">Part Paid</option>
@@ -66,7 +82,7 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
           <input
             v-model="form.notes"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
             placeholder="Optional notes"
           />
         </div>
@@ -88,15 +104,16 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="bg-white rounded-xl shadow overflow-y-auto">
       <div class="p-4 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-900">All Payment Records</h3>
         <div class="mt-2">
           <button
             @click="exportPayments"
-            class="rounded-lg bg-indigo-600 text-white px-3 py-2 text-sm font-medium hover:bg-indigo-700"
+            :disabled="isExporting"
+            class="rounded-lg bg-violet-600 text-white px-3 py-2 text-sm font-medium hover:bg-violet-700"
           >
-            Export to Google Sheets
+            {{ isExporting ? 'Exporting...' : 'Export to Google Sheets' }}
           </button>
         </div>
       </div>
@@ -169,6 +186,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'https://milkcollectionapi.onren
 
 const store = useMilkStore()
 const toast = useToast()
+const isExporting = ref(false)
 
 const form = ref({
   customer_id: '',
@@ -245,6 +263,8 @@ const loadPaymentContext = () => {
 }
 
 const exportPayments = async () => {
+  if (isExporting.value) return
+  isExporting.value = true
   try {
     const payload = store.payments.map(p => ({
       customer_id: p.customer_id || p.customer?.customer_id || p.customer?.id,
@@ -258,6 +278,8 @@ const exportPayments = async () => {
     toast.success('Exported payments to Google Sheet')
   } catch (err) {
     toast.error(err.response?.data?.detail || 'Failed to export payments')
+  } finally {
+    isExporting.value = false
   }
 }
 

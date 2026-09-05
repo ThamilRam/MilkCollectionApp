@@ -13,7 +13,7 @@
             v-model="email"
             type="email"
             required
-            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border"
+            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-violet-500 focus:ring-violet-500 sm:text-sm px-4 py-2 border"
           />
         </div>
         <div>
@@ -22,13 +22,13 @@
             v-model="password"
             type="password"
             required
-            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border"
+            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-violet-500 focus:ring-violet-500 sm:text-sm px-4 py-2 border"
           />
         </div>
         <button
           type="submit"
           :disabled="loading"
-          class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+          class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500 disabled:opacity-50"
         >
           {{ loading ? 'Signing in...' : 'Sign in' }}
         </button>
@@ -47,7 +47,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const toast = useToast()
 
-const email = ref('admin@milk.local')
+const email = ref('')
 const password = ref('')
 const loading = ref(false)
 

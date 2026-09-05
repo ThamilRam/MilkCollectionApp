@@ -10,13 +10,13 @@
             <p class="text-sm text-gray-500">Month-wise milk quantity for selected customer</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <select v-model="selectedCustomer" @change="loadCustomerMonthly" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500 w-full sm:w-auto">
+            <select v-model="selectedCustomer" @change="loadCustomerMonthly" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500 w-full sm:w-auto">
               <option disabled value="">Select customer</option>
               <option v-for="customer in customers" :key="customer.customer_id" :value="customer.customer_id">
                 {{ customer.customer_id }} - {{ customer.name }}
               </option>
             </select>
-            <select v-model.number="selectedYear" @change="loadCustomerMonthly" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500 w-full sm:w-auto">
+            <select v-model.number="selectedYear" @change="loadCustomerMonthly" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500 w-full sm:w-auto">
               <option v-for="year in yearOptions" :key="year" :value="year">{{ year }}</option>
             </select>
           </div>
@@ -37,10 +37,10 @@
             <p class="text-sm text-gray-500">Top customers by milk quantity in selected month</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <select v-model.number="selectedMonth" @change="loadTopCustomers" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500 w-full sm:w-auto">
+            <select v-model.number="selectedMonth" @change="loadTopCustomers" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500 w-full sm:w-auto">
               <option v-for="option in monthOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
             </select>
-            <select v-model.number="selectedYearMonth" @change="loadTopCustomers" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500 w-full sm:w-auto">
+            <select v-model.number="selectedYearMonth" @change="loadTopCustomers" class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500 w-full sm:w-auto">
               <option v-for="year in yearOptions" :key="year" :value="year">{{ year }}</option>
             </select>
           </div>

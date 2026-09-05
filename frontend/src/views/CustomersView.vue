@@ -12,7 +12,7 @@
           <input
             v-model="form.customer_id"
             :disabled="editing"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-100"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500 disabled:bg-gray-100"
             placeholder="e.g. C003"
           />
         </div>
@@ -20,7 +20,7 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
           <input
             v-model="form.name"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
             placeholder="Full Name"
           />
         </div>
@@ -28,7 +28,7 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Milk No</label>
           <input
             v-model="form.milk_no"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
             placeholder="M001"
           />
         </div>
@@ -36,7 +36,7 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
           <input
             v-model="form.phone"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
             placeholder="Phone"
           />
         </div>
@@ -44,7 +44,7 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Village</label>
           <input
             v-model="form.village"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
             placeholder="Village"
           />
         </div>
@@ -53,14 +53,14 @@
           <input
             type="number"
             v-model.number="form.opening_balance"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
           <select
             v-model="form.status"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           >
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
@@ -71,14 +71,14 @@
           <input
             type="date"
             v-model="form.start_date"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           />
         </div>
         <label class="flex items-center gap-3 self-end min-h-10 text-sm font-medium text-gray-700">
           <input
             v-model="form.isMilkcustomer"
             type="checkbox"
-            class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            class="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
           />
           Is milk customer
         </label>
@@ -93,7 +93,7 @@
         <button
           @click="saveCustomer"
           :disabled="!form.customer_id || !form.name"
-          class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+          class="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50"
         >
           {{ editing ? 'Update' : 'Save' }} Customer
         </button>
@@ -101,9 +101,20 @@
     </div>
 
     <div class="bg-white rounded-xl shadow overflow-hidden">
-      <div class="p-4 border-b border-gray-200">
+      <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h3 class="text-lg font-semibold text-gray-900">Customer List</h3>
+        <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <input
+            v-model.trim="customerSearch"
+            type="search"
+            placeholder="Search customers"
+            aria-label="Search customers"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-violet-500 focus:ring-violet-500 sm:w-64"
+          />
+          <span class="text-sm text-gray-500">{{ filteredCustomerCount }} customer{{ filteredCustomerCount === 1 ? '' : 's' }}</span>
+        </div>
       </div>
+      
       <div :class="store.customers.length > 20 ? 'max-h-96 overflow-y-auto' : ''">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50 sticky top-0 z-10">
@@ -120,57 +131,64 @@
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="c in store.customers" :key="c.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
-              {{ c.customer_id }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              {{ c.name }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-              {{ c.milk_no || '-' }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-              {{ c.phone || '-' }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-              {{ c.village || '-' }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-              ₹{{ Number(c.opening_balance).toFixed(2) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span
-                :class="[
-                  'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
-                  c.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                ]"
-              >
-                {{ c.status }}
-              </span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span :class="c.isMilkcustomer !== false ? 'text-green-700' : 'text-gray-500'">
-                {{ c.isMilkcustomer !== false ? 'Yes' : 'No' }}
-              </span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-              <button
-                @click="editCustomer(c)"
-                class="text-indigo-600 hover:text-indigo-900 mr-3"
-              >
-                Edit
-              </button>
-              <router-link
-                :to="`/portal/${c.customer_id}`"
-                class="text-gray-600 hover:text-gray-900"
-              >
-                Portal
-              </router-link>
-            </td>
-          </tr>
-          <tr v-if="store.customers.length === 0">
-            <td colspan="9" class="px-6 py-12 text-center text-gray-500">No customers found</td>
+          <template v-for="group in filteredCustomerGroups" :key="group.label">
+            <tr class="bg-violet-50">
+              <th colspan="9" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-violet-800">
+                {{ group.label }}
+              </th>
+            </tr>
+            <tr v-for="c in group.customers" :key="c.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                {{ c.customer_id }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                {{ c.name }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ c.milk_no || '-' }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ c.phone || '-' }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ c.village || '-' }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                ₹{{ Number(c.opening_balance).toFixed(2) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm">
+                <span
+                  :class="[
+                    'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
+                    c.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                  ]"
+                >
+                  {{ c.status }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm">
+                <span :class="c.isMilkcustomer !== false ? 'text-green-700' : 'text-gray-500'">
+                  {{ c.isMilkcustomer !== false ? 'Yes' : 'No' }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <button
+                  @click="editCustomer(c)"
+                  class="text-violet-600 hover:text-violet-900 mr-3"
+                >
+                  Edit
+                </button>
+                <router-link
+                  :to="`/portal/${c.customer_id}`"
+                  class="text-gray-600 hover:text-gray-900"
+                >
+                  Portal
+                </router-link>
+              </td>
+            </tr>
+          </template>
+          <tr v-if="filteredCustomerCount === 0">
+            <td colspan="9" class="px-6 py-12 text-center text-gray-500">No matching customers found</td>
           </tr>
         </tbody>
       </table>
@@ -180,13 +198,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref,computed, onMounted } from 'vue'
 import { useMilkStore } from '../stores/milkStore'
 import { useToast } from 'vue-toastification'
 
 const store = useMilkStore()
 const toast = useToast()
 const editing = ref(false)
+const customerSearch = ref('')
 
 const defaultForm = {
   customer_id: '',
@@ -201,6 +220,32 @@ const defaultForm = {
 }
 
 const form = ref({ ...defaultForm })
+const customerGroups = computed(() => [
+  {
+    label: 'Milk Customers',
+    customers: store.customers.filter(customer => customer.isMilkcustomer !== false)
+  },
+  {
+    label: 'Other Customers',
+    customers: store.customers.filter(customer => customer.isMilkcustomer === false)
+  }
+].filter(group => group.customers.length > 0))
+const filteredCustomerGroups = computed(() => {
+  const search = customerSearch.value.toLowerCase()
+  if (!search) return customerGroups.value
+
+  return customerGroups.value.map(group => ({
+    ...group,
+    customers: group.customers.filter(customer => [
+      customer.customer_id,
+      customer.name,
+      customer.milk_no,
+      customer.phone,
+      customer.village
+    ].filter(Boolean).some(value => value.toLowerCase().includes(search)))
+  })).filter(group => group.customers.length > 0)
+})
+const filteredCustomerCount = computed(() => filteredCustomerGroups.value.reduce((count, group) => count + group.customers.length, 0))
 
 const saveCustomer = async () => {
   try {

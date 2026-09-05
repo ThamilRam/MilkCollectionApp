@@ -150,10 +150,23 @@ class PurchaseResponse(BaseModel):
     product_id: int
     quantity: Decimal
     unit_price: Decimal
-    amount: Decimal
+    amount: Optional[Decimal] = None
     paid: bool
     created_at: Optional[datetime] = None
     product: PurchaseProductResponse
 
-class PurchasePaidUpdate(BaseModel):
+class ProductPurchaseResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    customer_id: str
+    product_id: int
+    quantity: Decimal
+    unit_price: Decimal
+    amount: Optional[Decimal] = None
     paid: bool
+    created_at: Optional[datetime] = None
+    customer: CustomerResponse
+
+class PurchasePaidUpdate(BaseModel):
+    paid: Optional[bool] = None
+    amount: Optional[Decimal] = Field(default=None, ge=0)

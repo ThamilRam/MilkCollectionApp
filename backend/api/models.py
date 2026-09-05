@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, String, Numeric, Date, ForeignKey, Text, DateTime, Boolean
+from sqlalchemy import Integer, String, Numeric, Date, ForeignKey, Text, DateTime, Boolean, UniqueConstraint
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from datetime import datetime
 from decimal import Decimal
@@ -32,6 +32,9 @@ class Customer(Base):
 
 class DailyEntry(Base):
     __tablename__ = "daily_entries"
+    __table_args__ = (
+        UniqueConstraint("customer_id", "date", "session", name="uq_daily_entry_customer_date_session"),
+    )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     date: Mapped[Date] = mapped_column(Date, index=True)
     session: Mapped[str] = mapped_column(String(10))
@@ -79,7 +82,7 @@ class PurchaseRecord(Base):
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
-    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    amount: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 2), nullable=True)
     paid: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 

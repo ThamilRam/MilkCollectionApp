@@ -1,5 +1,5 @@
 <template>
-  <nav class="bg-indigo-900 text-white">
+  <nav class="bg-violet-900 text-white">
     <div class="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
         <div class="flex items-center gap-3">
@@ -9,7 +9,7 @@
         <div class="flex items-center gap-3">
           <button
             @click="toggleMobileMenu"
-            class="inline-flex items-center justify-center rounded-md p-2 text-indigo-100 hover:bg-indigo-800 md:hidden"
+            class="inline-flex items-center justify-center rounded-md p-2 text-violet-100 hover:bg-violet-800 md:hidden"
             type="button"
             aria-label="Open mobile menu"
           >
@@ -25,7 +25,7 @@
               :to="item.path"
               :class="[
                 'px-3 py-2 rounded-md text-sm font-medium transition-colors',
-                $route.path === item.path ? 'bg-indigo-800 text-white' : 'text-indigo-100 hover:bg-indigo-800 hover:text-white'
+                $route.path === item.path ? 'bg-violet-800 text-white' : 'text-violet-100 hover:bg-violet-800 hover:text-white'
               ]"
             >
               {{ item.name }}
@@ -34,7 +34,7 @@
               <div v-if="auth.isAuthenticated" class="relative" ref="userMenuWrapper">
                 <button
                   @click="toggleUserMenu"
-                  class="flex items-center justify-center w-10 h-10 rounded-full bg-indigo-800 text-indigo-100 hover:bg-indigo-700 transition"
+                  class="flex items-center justify-center w-10 h-10 rounded-full bg-violet-800 text-violet-100 hover:bg-violet-700 transition"
                   type="button"
                   aria-label="User menu"
                 >
@@ -61,7 +61,7 @@
               <router-link
                 v-else
                 to="/login"
-                class="px-3 py-2 rounded-md text-sm font-medium text-indigo-100 hover:bg-indigo-800 hover:text-white"
+                    class="px-3 py-2 rounded-md text-sm font-medium text-violet-100 hover:bg-violet-800 hover:text-white"
               >
                 Login
               </router-link>
@@ -70,7 +70,7 @@
         </div>
       </div>
 
-      <div v-show="mobileMenuOpen" class="md:hidden border-t border-indigo-800 bg-indigo-900/95">
+      <div v-show="mobileMenuOpen" class="md:hidden border-t border-violet-800 bg-violet-900/95">
         <div class="space-y-1 px-4 py-3">
           <router-link
             v-for="item in navItems"
@@ -79,15 +79,15 @@
             @click="mobileMenuOpen = false"
             :class="[
               'block rounded-md px-3 py-2 text-base font-medium transition-colors',
-              $route.path === item.path ? 'bg-indigo-800 text-white' : 'text-indigo-100 hover:bg-indigo-800 hover:text-white'
+              $route.path === item.path ? 'bg-violet-800 text-white' : 'text-violet-100 hover:bg-violet-800 hover:text-white'
             ]"
           >
             {{ item.name }}
           </router-link>
-          <div v-if="auth.isAuthenticated" class="pt-2 border-t border-indigo-800">
+          <div v-if="auth.isAuthenticated" class="pt-2 border-t border-violet-800">
             <button
               @click="logout"
-              class="w-full text-left rounded-md px-3 py-2 text-base font-medium text-indigo-100 hover:bg-indigo-800 hover:text-white"
+              class="w-full text-left rounded-md px-3 py-2 text-base font-medium text-violet-100 hover:bg-violet-800 hover:text-white"
             >
               Logout
             </button>
@@ -95,7 +95,7 @@
           <router-link
             v-else
             to="/login"
-            class="block rounded-md px-3 py-2 text-base font-medium text-indigo-100 hover:bg-indigo-800 hover:text-white"
+            class="block rounded-md px-3 py-2 text-base font-medium text-violet-100 hover:bg-violet-800 hover:text-white"
             @click="mobileMenuOpen = false"
           >
             Login

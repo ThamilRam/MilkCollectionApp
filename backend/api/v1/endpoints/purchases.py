@@ -17,6 +17,16 @@ def read_purchases(
         raise HTTPException(status_code=404, detail="Customer not found")
     return crud.get_purchases(db, customer_id)
 
+@router.get("/product/{product_id}", response_model=List[schemas.ProductPurchaseResponse])
+def read_product_purchases(
+    product_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    if not crud.get_product(db, product_id):
+        raise HTTPException(status_code=404, detail="Product not found")
+    return crud.get_product_purchases(db, product_id)
+
 @router.post("/", response_model=schemas.PurchaseResponse, status_code=201)
 def create_purchase(
     purchase: schemas.PurchaseCreate,
@@ -35,7 +45,7 @@ def update_purchase_paid(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
-    purchase = crud.update_purchase_paid(db, purchase_id, update.paid)
+    purchase = crud.update_purchase_paid(db, purchase_id, update.paid, update.amount)
     if not purchase:
         raise HTTPException(status_code=404, detail="Purchase not found")
     return purchase

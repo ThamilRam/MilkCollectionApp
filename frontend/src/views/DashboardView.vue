@@ -30,16 +30,16 @@
             <input
               type="date"
               v-model="fromDate"
-              class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+              class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
             />
             <input
               type="date"
               v-model="toDate"
-              class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+              class="rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
             />
             <button
               @click="loadDateWise"
-              class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700"
+              class="bg-violet-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-violet-700"
             >
               Filter
             </button>
@@ -128,13 +128,13 @@
         </table>
       </div>
 
-      <div class="bg-indigo-900 rounded-xl shadow p-6 text-white flex items-center justify-between">
+      <div class="bg-violet-900 shadow p-4 text-white flex items-center justify-between">
         <div>
-          <div class="text-indigo-200 text-sm">Grand Total Milk</div>
+          <div class="text-violet-200 text-sm">Grand Total Milk</div>
           <div class="text-2xl font-bold">{{ formatNumber(dashboard?.total_milk) }} L</div>
         </div>
         <div class="text-right">
-          <div class="text-indigo-200 text-sm">Grand Total Amount</div>
+          <div class="text-violet-200 text-sm">Grand Total Amount</div>
           <div class="text-2xl font-bold">₹{{ formatNumber(dashboard?.total_amount) }}</div>
         </div>
       </div>

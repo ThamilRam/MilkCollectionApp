@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import func, extract, case, desc
+from sqlalchemy import func, extract, case, desc, tuple_
+from fastapi import HTTPException, status
 from decimal import Decimal
 from datetime import date
 from typing import Optional, List
@@ -82,6 +83,11 @@ def get_purchases(db: Session, customer_id: str):
         models.PurchaseRecord.customer_id == customer_id
     ).order_by(models.PurchaseRecord.created_at.desc()).all()
 
+def get_product_purchases(db: Session, product_id: int):
+    return db.query(models.PurchaseRecord).filter(
+        models.PurchaseRecord.product_id == product_id
+    ).order_by(models.PurchaseRecord.created_at.desc()).all()
+
 def create_purchase(db: Session, purchase: schemas.PurchaseCreate):
     customer = get_customer(db, purchase.customer_id)
     product = get_product(db, purchase.product_id)
@@ -97,7 +103,7 @@ def create_purchase(db: Session, purchase: schemas.PurchaseCreate):
         product_id=purchase.product_id,
         quantity=purchase.quantity,
         unit_price=product.price,
-        amount=purchase.quantity * product.price,
+        amount=0,
         paid=purchase.paid,
     )
     product.quantity -= purchase.quantity
@@ -106,11 +112,14 @@ def create_purchase(db: Session, purchase: schemas.PurchaseCreate):
     db.refresh(db_purchase)
     return db_purchase, None
 
-def update_purchase_paid(db: Session, purchase_id: int, paid: bool):
+def update_purchase_paid(db: Session, purchase_id: int, paid=None, amount=None):
     purchase = db.query(models.PurchaseRecord).filter(models.PurchaseRecord.id == purchase_id).first()
     if not purchase:
         return None
-    purchase.paid = paid
+    if paid is not None:
+        purchase.paid = paid
+    if amount is not None:
+        purchase.amount = amount
     db.commit()
     db.refresh(purchase)
     return purchase
@@ -139,6 +148,16 @@ def get_entries(db: Session, from_date=None, to_date=None, customer_id=None, ses
     return query.order_by(models.DailyEntry.date.desc(), models.DailyEntry.session.desc()).offset(skip).limit(limit).all()
 
 def create_entry(db: Session, entry: schemas.DailyEntryCreate):
+    existing = db.query(models.DailyEntry).filter(
+        models.DailyEntry.customer_id == entry.customer_id,
+        models.DailyEntry.date == entry.date,
+        models.DailyEntry.session == entry.session,
+    ).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An entry already exists for this customer, date, and session",
+        )
     calc = entry.quantity * entry.rate
     if entry.amount != calc:
         entry.amount = calc
@@ -148,7 +167,52 @@ def create_entry(db: Session, entry: schemas.DailyEntryCreate):
     db.refresh(db_entry)
     return db_entry
 
+def update_entry(db: Session, entry_id: int, entry: schemas.DailyEntryCreate):
+    db_entry = db.query(models.DailyEntry).filter(models.DailyEntry.id == entry_id).first()
+    if not db_entry:
+        return None
+
+    duplicate = db.query(models.DailyEntry).filter(
+        models.DailyEntry.customer_id == entry.customer_id,
+        models.DailyEntry.date == entry.date,
+        models.DailyEntry.session == entry.session,
+        models.DailyEntry.id != entry_id,
+    ).first()
+    if duplicate:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An entry already exists for this customer, date, and session",
+        )
+
+    data = entry.model_dump()
+    data['amount'] = entry.quantity * entry.rate
+    for key, value in data.items():
+        setattr(db_entry, key, value)
+    db.commit()
+    db.refresh(db_entry)
+    return db_entry
+
 def create_entries_bulk(db: Session, entries: List[schemas.DailyEntryCreate]):
+    entry_keys = [(entry.customer_id, entry.date, entry.session) for entry in entries]
+    if len(entry_keys) != len(set(entry_keys)):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Duplicate customer, date, and session entries are not allowed",
+        )
+
+    existing_keys = db.query(
+        models.DailyEntry.customer_id,
+        models.DailyEntry.date,
+        models.DailyEntry.session,
+    ).filter(
+        tuple_(models.DailyEntry.customer_id, models.DailyEntry.date, models.DailyEntry.session).in_(entry_keys)
+    ).all()
+    if existing_keys:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="One or more entries already exist for this customer, date, and session",
+        )
+
     db_entries = []
     for entry in entries:
         data = entry.model_dump()
@@ -266,7 +330,7 @@ def get_customer_portal(db: Session, customer_id: str, from_date=None, to_date=N
         entry_query = entry_query.filter(models.DailyEntry.date >= from_date)
     if to_date:
         entry_query = entry_query.filter(models.DailyEntry.date <= to_date)
-    entries = entry_query.order_by(models.DailyEntry.date.desc(), models.DailyEntry.session.desc()).all()
+    entries = entry_query.order_by(models.DailyEntry.date.asc(), models.DailyEntry.session.asc()).all()
     payments = db.query(models.PaymentRecord).filter(models.PaymentRecord.customer_id == customer_id).order_by(models.PaymentRecord.from_date.desc()).all()
     total_milk = sum((e.quantity for e in entries), Decimal("0"))
     total_amount = sum((e.amount for e in entries), Decimal("0"))

@@ -10,14 +10,14 @@
           <input
             type="date"
             v-model="entryDate"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Session</label>
           <select
             v-model="entrySession"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           >
             <option value="AM">Morning (AM)</option>
             <option value="PM">Evening (PM)</option>
@@ -29,7 +29,7 @@
             type="number"
             v-model.number="defaultRate"
             @change="applyRateToAll"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
           />          
         </div>
       </div>
@@ -41,7 +41,7 @@
           <button
             type="button"
             @click="openSettingsModal"
-            class="px-4 py-2 rounded-lg bg-rose-500 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+            class="px-4 py-2 rounded-lg bg-rose-500 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50"
           >
             Update default rate
           </button>
@@ -54,7 +54,7 @@
           <button
             @click="saveAll"
             :disabled="saving || validRows.length === 0"
-            class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+            class="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50"
           >
             {{ saving ? 'Saving...' : 'Save All Entries' }}
           </button>
@@ -68,6 +68,9 @@
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50 sticky top-0 z-10">
           <tr>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              S#
+            </th>
             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Customer ID
             </th>
@@ -94,9 +97,12 @@
             :key="row.customer_id"
             :class="[
               'transition-colors',
-              row.quantity > 0 ? 'bg-indigo-50/50' : 'hover:bg-gray-50'
+              row.quantity > 0 ? 'bg-violet-50/50' : 'hover:bg-gray-50'
             ]"
           >
+          <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+              {{ idx + 1 }}
+            </td>
             <td class="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">
               {{ row.customer_id }}
             </td>
@@ -115,7 +121,7 @@
                 @input="updateRowAmount(idx)"
                 @keydown="onQtyKey($event, idx)"
                 :ref="el => qtyInputs[idx] = el"
-                class="w-24 rounded-lg border-gray-300 border px-2 py-1 text-sm text-right focus:ring-indigo-500 focus:border-indigo-500"
+                class="w-24 rounded-lg border-gray-300 border px-2 py-1 text-sm text-right focus:ring-violet-500 focus:border-violet-500"
                 placeholder="0.0"
               />
             </td>
@@ -124,7 +130,7 @@
                 type="number"
                 v-model.number="row.rate"
                 @input="updateRowAmount(idx)"
-                class="w-20 rounded-lg border-gray-300 border px-2 py-1 text-sm text-right focus:ring-indigo-500 focus:border-indigo-500"
+                class="w-20 rounded-lg border-gray-300 border px-2 py-1 text-sm text-right focus:ring-violet-500 focus:border-violet-500"
               />
             </td>
             <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 text-right font-medium">
@@ -158,7 +164,7 @@
               <input
                 type="number"
                 v-model.number="settingsRate"
-                class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+                class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
               />
             </div>
             <p class="text-sm text-gray-500">This value is loaded from the settings table and saved back when you click Save.</p>
@@ -176,7 +182,7 @@
             type="button"
             @click="saveSettings"
             :disabled="settingsSaving"
-            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50"
           >
             {{ settingsSaving ? 'Saving...' : 'Save Settings' }}
           </button>
