@@ -92,3 +92,4 @@ zstandard==0.25.0
 google-api-python-client
 google-auth
 google-auth-httplib2
+gunicorn==23.0.0

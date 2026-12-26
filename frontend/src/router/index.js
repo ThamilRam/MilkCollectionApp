@@ -1,11 +1,17 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import PrivateLayout from '../components/PrivateLayout.vue'
 
 const routes = [
-  { path: '/login', name: 'Login', component: () => import('../views/LoginView.vue') },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('../views/LoginView.vue'),
+    meta: { guestOnly: true }
+  },
   {
     path: '/',
-    component: () => import('../components/PrivateLayout.vue'),
+    component: PrivateLayout,
     meta: { requiresAuth: true },
     children: [
       { path: '', name: 'Dashboard', component: () => import('../views/DashboardView.vue') },
@@ -19,15 +25,39 @@ const routes = [
       { path: 'portal/:id?', name: 'CustomerPortal', component: () => import('../views/CustomerPortalView.vue') },
       { path: 'payments', name: 'Payments', component: () => import('../views/PaymentsView.vue') }
     ]
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/'
   }
 ]
 
-const router = createRouter({ history: createWebHistory(), routes })
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior() {
+    return { top: 0 }
+  }
+})
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore()
-  if (to.meta.requiresAuth && !auth.token) {
-    next('/login')
+
+  // Ensure interceptors and initial auth headers are mounted
+  if (!auth.isInitialized) {
+    await auth.init()
+  }
+
+  const isAuthRequired = to.matched.some(record => record.meta.requiresAuth)
+  const isGuestOnly = to.matched.some(record => record.meta.guestOnly)
+
+  if (isAuthRequired && !auth.isAuthenticated) {
+    next({
+      path: '/login',
+      query: { redirect: to.fullPath }
+    })
+  } else if (isGuestOnly && auth.isAuthenticated) {
+    next({ path: '/' })
   } else {
     next()
   }

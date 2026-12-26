@@ -1,178 +1,189 @@
 <template>
-  <div>
-    <div v-if="isExporting" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" role="status" aria-live="polite">
-      <div class="flex items-center gap-4 rounded-lg bg-white p-6 shadow-lg">
-        <svg class="h-6 w-6 animate-spin text-violet-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+  <div class="space-y-6">
+    <!-- Export Overlay -->
+    <div v-if="isExporting" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+      <div class="flex items-center gap-4 rounded-2xl bg-white p-6 shadow-xl">
+        <svg class="h-6 w-6 animate-spin text-violet-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
-        <span class="text-sm text-gray-700">Exporting to Google Sheets...</span>
-      </div>
-    </div>
-    <h1 class="text-2xl font-bold text-gray-900 mb-6">Payment Records</h1>
-
-    <div class="bg-white rounded-xl shadow p-6 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-        <div>
-          <h3 class="text-lg font-semibold text-gray-900">Record Payment</h3>
-          <p class="text-sm text-gray-500">Use the form below to add a payment. Values from the portal are pre-filled.</p>
-        </div>
-        <div class="rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
-          <p class="font-semibold">Balance Due</p>
-          <p class="mt-1 text-xl font-bold">₹{{ balanceDue.toFixed(2) }}</p>
-        </div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Customer</label>
-          <select
-            v-model="form.customer_id"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          >
-            <option value="">Select Customer</option>
-            <optgroup v-if="store.customerGroups.milkCustomers.length" label="Milk Customers">
-              <option v-for="customer in store.customerGroups.milkCustomers" :key="customer.value" :value="customer.value">
-                {{ customer.label }}
-              </option>
-            </optgroup>
-            <optgroup v-if="store.customerGroups.otherCustomers.length" label="Other Customers">
-              <option v-for="customer in store.customerGroups.otherCustomers" :key="customer.value" :value="customer.value">
-                {{ customer.label }}
-              </option>
-            </optgroup>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
-          <input
-            type="date"
-            v-model="form.from_date"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
-          <input
-            type="date"
-            v-model="form.end_date"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Amount (₹)</label>
-          <input
-            type="number"
-            v-model.number="form.recorded_amount"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-          <select
-            v-model="form.status"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          >
-            <option value="Paid">Paid</option>
-            <option value="Part Paid">Part Paid</option>
-            <option value="Pending">Pending</option>
-            <option value="Under Review">Under Review</option>
-          </select>
-        </div>
-        <div class="sm:col-span-2 lg:col-span-3">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-          <input
-            v-model="form.notes"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-            placeholder="Optional notes"
-          />
-        </div>
-      </div>
-      <div class="mt-4 flex items-center justify-between">
-        <button
-          @click="resetForm"
-          class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
-          Clear
-        </button>
-        <button
-          @click="savePayment"
-          :disabled="!isValid"
-          class="px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 disabled:opacity-50"
-        >
-          Save Payment
-        </button>
+        <span class="text-sm font-medium text-slate-700">Exporting to Google Sheets...</span>
       </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow overflow-y-auto">
-      <div class="p-4 border-b border-gray-200">
-        <h3 class="text-lg font-semibold text-gray-900">All Payment Records</h3>
-        <div class="mt-2">
+    <!-- Page Header -->
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Payment Records</h1>
+      <p class="text-sm text-slate-500 mt-0.5">Record and track customer payments</p>
+    </div>
+
+    <!-- Record Payment Form -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm">💳</div>
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">Record Payment</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Values from portal are pre-filled</p>
+          </div>
+        </div>
+        <!-- Balance Due Badge -->
+        <div class="bg-gradient-to-r from-violet-600 to-indigo-600 rounded-xl px-5 py-3 text-right text-white">
+          <p class="text-xs font-medium text-violet-200 uppercase tracking-wide">Balance Due</p>
+          <p class="text-xl font-bold mt-0.5">₹{{ balanceDue.toFixed(2) }}</p>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Customer</label>
+            <select
+              v-model="form.customer_id"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition bg-white"
+            >
+              <option value="">— Select Customer —</option>
+              <optgroup v-if="store.customerGroups.milkCustomers.length" label="🥛 Milk Customers">
+                <option v-for="customer in store.customerGroups.milkCustomers" :key="customer.value" :value="customer.value">
+                  {{ customer.label }}
+                </option>
+              </optgroup>
+              <optgroup v-if="store.customerGroups.otherCustomers.length" label="👤 Other Customers">
+                <option v-for="customer in store.customerGroups.otherCustomers" :key="customer.value" :value="customer.value">
+                  {{ customer.label }}
+                </option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">From Date</label>
+            <input
+              type="date"
+              v-model="form.from_date"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">To Date</label>
+            <input
+              type="date"
+              v-model="form.end_date"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Amount (₹)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-medium text-sm">₹</span>
+              <input
+                type="number"
+                v-model.number="form.recorded_amount"
+                class="w-full pl-7 pr-3.5 py-2.5 rounded-xl border-slate-200 border text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Status</label>
+            <select
+              v-model="form.status"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition bg-white"
+            >
+              <option value="Paid">✅ Paid</option>
+              <option value="Part Paid">🟡 Part Paid</option>
+              <option value="Pending">🔴 Pending</option>
+              <option value="Under Review">🔵 Under Review</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Notes</label>
+            <input
+              v-model="form.notes"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+              placeholder="Optional notes..."
+            />
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between gap-3 pt-5 border-t border-slate-100">
           <button
-            @click="exportPayments"
-            :disabled="isExporting"
-            class="rounded-lg bg-violet-600 text-white px-3 py-2 text-sm font-medium hover:bg-violet-700"
+            @click="resetForm"
+            class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all"
           >
-            {{ isExporting ? 'Exporting...' : 'Export to Google Sheets' }}
+            Clear
+          </button>
+          <button
+            @click="savePayment"
+            :disabled="!isValid"
+            class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm shadow-emerald-500/20"
+          >
+            Save Payment
           </button>
         </div>
       </div>
-      <div :class="store.payments.length > 20 ? 'max-h-96 overflow-y-auto' : ''">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50 sticky top-0 z-10">
-          <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">From</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">To</th>
-            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Notes</th>
-            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase"></th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="p in store.payments" :key="p.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              {{ p.customer?.name || p.customer_id }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-              {{ formatDate(p.from_date) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-              {{ formatDate(p.end_date) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-medium">
-              ₹{{ Number(p.recorded_amount).toFixed(2) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span
-                :class="[
-                  'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
-                  statusBadgeClass(p.status)
-                ]"
-              >
-                {{ p.status }}
-              </span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-              {{ p.notes || '-' }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-              <button
-                @click="removePayment(p.id)"
-                class="text-red-600 hover:text-red-900"
-              >
-                Delete
-              </button>
-            </td>
-          </tr>
-          <tr v-if="store.payments.length === 0">
-            <td colspan="7" class="px-6 py-12 text-center text-gray-500">No payment records found</td>
-          </tr>
-        </tbody>
-      </table>
     </div>
-  </div>
+
+    <!-- Payment Records Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">All Payment Records</h3>
+          <p class="text-sm text-slate-500 mt-0.5">{{ store.payments.length }} record{{ store.payments.length === 1 ? '' : 's' }}</p>
+        </div>
+        <button
+          @click="exportPayments"
+          :disabled="isExporting"
+          class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          {{ isExporting ? 'Exporting...' : 'Export' }}
+        </button>
+      </div>
+      <div class="overflow-x-auto" :class="store.payments.length > 20 ? 'max-h-[520px] overflow-y-auto' : ''">
+        <table class="min-w-full">
+          <thead class="bg-slate-50/80 sticky top-0 z-10">
+            <tr>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">From</th>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">To</th>
+              <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Amount</th>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Notes</th>
+              <th class="px-6 py-3.5 text-right"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-for="p in store.payments" :key="p.id" class="hover:bg-slate-50/70 transition-colors group">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-900">{{ p.customer?.name || p.customer_id }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{{ formatDate(p.from_date) }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{{ formatDate(p.end_date) }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-emerald-700 text-right font-bold">₹{{ Number(p.recorded_amount).toFixed(2) }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span :class="['inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold', statusBadgeClass(p.status)]">
+                  {{ p.status }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 max-w-xs truncate">{{ p.notes || '—' }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-right">
+                <button
+                  @click="removePayment(p.id)"
+                  class="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100 transition-all"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+            <tr v-if="store.payments.length === 0">
+              <td colspan="7" class="px-6 py-16 text-center">
+                <div class="text-4xl mb-3">💳</div>
+                <p class="text-slate-500 font-medium">No payment records found</p>
+                <p class="text-slate-400 text-sm mt-1">Record a payment using the form above</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -204,12 +215,12 @@ const isValid = computed(() => {
 
 const statusBadgeClass = (status) => {
   const map = {
-    'Paid': 'bg-green-100 text-green-800',
-    'Part Paid': 'bg-amber-100 text-amber-800',
-    'Pending': 'bg-red-100 text-red-800',
-    'Under Review': 'bg-blue-100 text-blue-800'
+    'Paid': 'bg-emerald-100 text-emerald-700',
+    'Part Paid': 'bg-amber-100 text-amber-700',
+    'Pending': 'bg-red-100 text-red-700',
+    'Under Review': 'bg-blue-100 text-blue-700'
   }
-  return map[status] || 'bg-gray-100 text-gray-800'
+  return map[status] || 'bg-slate-100 text-slate-700'
 }
 
 const savePayment = async () => {

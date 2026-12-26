@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, extract, case, desc, tuple_
 from fastapi import HTTPException, status
 from decimal import Decimal
@@ -17,7 +17,7 @@ def create_user(db: Session, user: schemas.UserCreate, hashed_password: str):
     return db_user
 
 def get_customers(db: Session, skip: int = 0, limit: int = 1000):
-    return db.query(models.Customer).offset(skip).limit(limit).all()
+    return db.query(models.Customer).order_by(models.Customer.customer_id).offset(skip).limit(limit).all()
 
 def get_customer(db: Session, customer_id: str):
     return db.query(models.Customer).filter(models.Customer.customer_id == customer_id).first()
@@ -79,12 +79,16 @@ def delete_product(db: Session, product_id: int):
     return db_product
 
 def get_purchases(db: Session, customer_id: str):
-    return db.query(models.PurchaseRecord).filter(
+    return db.query(models.PurchaseRecord).options(
+        joinedload(models.PurchaseRecord.product)
+    ).filter(
         models.PurchaseRecord.customer_id == customer_id
     ).order_by(models.PurchaseRecord.created_at.desc()).all()
 
 def get_product_purchases(db: Session, product_id: int):
-    return db.query(models.PurchaseRecord).filter(
+    return db.query(models.PurchaseRecord).options(
+        joinedload(models.PurchaseRecord.customer)
+    ).filter(
         models.PurchaseRecord.product_id == product_id
     ).order_by(models.PurchaseRecord.created_at.desc()).all()
 
@@ -136,7 +140,9 @@ def delete_purchase(db: Session, purchase_id: int):
     return purchase
 
 def get_entries(db: Session, from_date=None, to_date=None, customer_id=None, session=None, skip=0, limit=50000):
-    query = db.query(models.DailyEntry)
+    query = db.query(models.DailyEntry).options(
+        joinedload(models.DailyEntry.customer)
+    )
     if from_date:
         query = query.filter(models.DailyEntry.date >= from_date)
     if to_date:
@@ -230,7 +236,9 @@ def delete_entry(db: Session, entry_id: int):
     return entry
 
 def get_payments(db: Session, customer_id: Optional[str] = None):
-    query = db.query(models.PaymentRecord)
+    query = db.query(models.PaymentRecord).options(
+        joinedload(models.PaymentRecord.customer)
+    )
     if customer_id:
         query = query.filter(models.PaymentRecord.customer_id == customer_id)
     return query.order_by(models.PaymentRecord.from_date.desc()).all()
@@ -251,22 +259,29 @@ def delete_payment(db: Session, payment_id: int):
 
 def get_dashboard_summary(db: Session):
     today = date.today()
+    month_start = today.replace(day=1)
+
     active_customers = db.query(models.Customer).filter(models.Customer.status == "Active").count()
+
     today_result = db.query(
         func.coalesce(func.sum(models.DailyEntry.quantity), 0).label("milk"),
         func.coalesce(func.sum(models.DailyEntry.amount), 0).label("amount")
     ).filter(models.DailyEntry.date == today).first()
+
+    # Index-friendly month range query
     month_result = db.query(
         func.coalesce(func.sum(models.DailyEntry.quantity), 0).label("milk"),
         func.coalesce(func.sum(models.DailyEntry.amount), 0).label("amount")
     ).filter(
-        extract('year', models.DailyEntry.date) == today.year,
-        extract('month', models.DailyEntry.date) == today.month
+        models.DailyEntry.date >= month_start,
+        models.DailyEntry.date <= today
     ).first()
+
     total_result = db.query(
         func.coalesce(func.sum(models.DailyEntry.quantity), 0).label("milk"),
         func.coalesce(func.sum(models.DailyEntry.amount), 0).label("amount")
     ).first()
+
     return {
         "active_customers": active_customers,
         "today_milk": today_result.milk,
@@ -295,7 +310,6 @@ def get_date_wise_summary(db: Session, from_date=None, to_date=None):
     results = query.order_by(models.DailyEntry.date.desc()).all()
     return results
 
-
 def get_customer_monthly_milk_summary(db: Session, customer_id: str, year: int):
     query = db.query(
         extract('month', models.DailyEntry.date).label('month'),
@@ -305,7 +319,6 @@ def get_customer_monthly_milk_summary(db: Session, customer_id: str, year: int):
         extract('year', models.DailyEntry.date) == year
     ).group_by(extract('month', models.DailyEntry.date)).order_by(extract('month', models.DailyEntry.date))
     return query.all()
-
 
 def get_top_customers_by_month(db: Session, year: int, month: int, count: int = 3):
     query = db.query(
@@ -319,7 +332,6 @@ def get_top_customers_by_month(db: Session, year: int, month: int, count: int = 
     ).group_by(models.DailyEntry.customer_id, models.Customer.name)
     query = query.order_by(desc('total_milk')).limit(count)
     return query.all()
-
 
 def get_customer_portal(db: Session, customer_id: str, from_date=None, to_date=None):
     customer = get_customer(db, customer_id)

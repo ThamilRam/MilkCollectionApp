@@ -6,7 +6,7 @@
 import { onMounted } from 'vue'
 import { useAuthStore } from './stores/auth'
 
-onMounted(() => {
-  useAuthStore().init()
+onMounted(async () => {
+  await useAuthStore().init()
 })
 </script>

@@ -1,93 +1,186 @@
 <template>
-  <div>
-    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+  <div class="space-y-6">
+    <!-- Back & Header -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
       <div>
-        <router-link :to="{ name: 'Products' }" class="text-sm font-medium text-violet-600 hover:text-violet-900">&larr; Back to Products</router-link>
-        <h1 class="mt-2 text-2xl font-bold text-gray-900">{{ product?.product_name || 'Product Details' }}</h1>
-        <p class="mt-1 text-sm text-gray-500">{{ product?.description || 'Purchase and customer summary' }}</p>
+        <router-link
+          :to="{ name: 'Products' }"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-600 hover:text-violet-800 transition-colors mb-2"
+        >
+          <span>←</span> Back to Product Catalogue
+        </router-link>
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl font-bold text-slate-900">
+            {{ product?.product_name || 'Product Details' }}
+          </h1>
+          <span
+            v-if="product"
+            :class="product.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'"
+            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
+          >
+            <span
+              class="w-1.5 h-1.5 rounded-full mr-1.5"
+              :class="product.active ? 'bg-emerald-500' : 'bg-slate-400'"
+            ></span>
+            {{ product.active ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 mt-1">
+          {{ product?.description || 'Sales metrics and customer purchase summary' }}
+        </p>
       </div>
-      <div>
-        <p class="text-md text-gray-500">Product Price: <span class="font-semibold text-gray-900">₹{{ formatNumber(product?.price) }}</span><span v-if="product?.size"> · Size: {{ product.size }}</span></p>
-      </div>
-      <div>
-      <span v-if="product" :class="product.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'" class="inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-medium">
-        {{ product.active ? 'Active' : 'Inactive' }}
-      </span>
+
+      <div v-if="product" class="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-100">
+        <div>
+          <span class="block text-[10px] uppercase font-bold text-slate-400">Unit Price</span>
+          <span class="text-lg font-bold text-violet-700">₹{{ formatNumber(product.price) }}</span>
+        </div>
+        <div v-if="product.size" class="border-l border-slate-100 pl-3">
+          <span class="block text-[10px] uppercase font-bold text-slate-400">Unit Size</span>
+          <span class="text-sm font-semibold text-slate-700">{{ product.size }}</span>
+        </div>
       </div>
     </div>
 
-    <div v-if="loading" class="rounded-xl bg-white p-12 text-center text-gray-500 shadow">Loading product details...</div>
-    <div v-else-if="error" class="rounded-xl bg-white p-12 text-center text-red-600 shadow">{{ error }}</div>
+    <!-- Loading State -->
+    <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div v-for="i in 6" :key="i" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 animate-pulse">
+        <div class="h-3 bg-slate-200 rounded w-1/2 mb-3"></div>
+        <div class="h-7 bg-slate-200 rounded w-3/4"></div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div
+      v-else-if="error"
+      class="bg-white rounded-2xl shadow-sm border border-rose-100 p-12 text-center text-rose-600"
+    >
+      <div class="text-4xl mb-2">⚠️</div>
+      <p class="font-bold">{{ error }}</p>
+      <router-link
+        :to="{ name: 'Products' }"
+        class="inline-block mt-4 px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700"
+      >
+        Return to Products
+      </router-link>
+    </div>
+
     <template v-else-if="product">
-      <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        <article v-for="metric in metrics" :key="metric.label" class="rounded-xl border border-gray-100 bg-white p-5 shadow">
-          <p class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ metric.label }}</p>
-          <p class="mt-2 text-2xl font-bold" :class="metric.color">{{ metric.currency ? `₹${formatNumber(metric.value)}` : metric.integer ? Math.round(numberValue(metric.value)) : formatNumber(metric.value) }}</p>
+      <!-- Metrics Grid -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+        <article
+          v-for="metric in metrics"
+          :key="metric.label"
+          class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 hover:shadow-md transition-shadow"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ metric.label }}</span>
+            <span class="text-sm">{{ metric.icon }}</span>
+          </div>
+          <p class="text-xl font-bold" :class="metric.color">
+            {{ metric.currency ? `₹${formatNumber(metric.value)}` : metric.integer ? Math.round(numberValue(metric.value)) : formatNumber(metric.value) }}
+          </p>
         </article>
       </section>
 
-      <section class="overflow-hidden rounded-xl bg-white shadow">
-        <div class="border-b border-gray-200 p-5">
-          <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 class="text-lg font-semibold text-gray-900">Customers who purchased</h2>
-              <p class="mt-1 text-sm text-gray-500">{{ customerRows.length }} customer{{ customerRows.length === 1 ? '' : 's' }} with purchase records for this product.</p>
+      <!-- Customer Purchases Section -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center text-sm">
+              👥
             </div>
-            <p class="text-sm text-gray-500">Product Price: <span class="font-semibold text-gray-900">₹{{ formatNumber(product.price) }}</span><span v-if="product.size"> · Size: {{ product.size }}</span></p>
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Purchasing Customers</h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                {{ customerRows.length }} customer{{ customerRows.length === 1 ? '' : 's' }} recorded purchases for this item
+              </p>
+            </div>
           </div>
         </div>
+
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
+          <table class="min-w-full">
+            <thead class="bg-slate-50/80 sticky top-0 z-10">
               <tr>
-                <th class="table-heading">Customer</th>
-                <th class="table-heading">Quantity</th>
-                <th class="table-heading">Total Amount</th>
-                <th class="table-heading">Paid Amount</th>
-                <th class="table-heading">Balance</th>
-                <th class="table-heading">Paid</th>
+                <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
+                <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Quantity</th>
+                <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Amount</th>
+                <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Paid Amount</th>
+                <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Balance Due</th>
+                <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 bg-white">
+            <tbody class="divide-y divide-slate-100">
               <template v-for="group in customerGroups" :key="group.key">
-                <tr class="bg-gray-50">
-                  <td colspan="6" class="border-y border-gray-200 p-0">
+                <tr class="bg-gradient-to-r from-slate-50 to-violet-50/40">
+                  <td colspan="6" class="p-0">
                     <button
                       type="button"
-                      class="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                      class="flex w-full items-center justify-between px-6 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-slate-700 hover:bg-slate-100/70 transition-colors"
                       :aria-expanded="!collapsedGroups[group.key]"
                       @click="toggleCustomerGroup(group.key)"
                     >
-                      <span>{{ group.label }} ({{ group.customers.length }})</span>
-                      <ChevronRightIcon v-if="collapsedGroups[group.key]" class="h-5 w-5" aria-hidden="true" />
-                      <ChevronDownIcon v-else class="h-5 w-5" aria-hidden="true" />
+                      <span class="flex items-center gap-2">
+                        <span>{{ group.key === 'unpaid' ? '🔴' : '🟢' }}</span>
+                        <span>{{ group.label }}</span>
+                        <span class="font-normal text-slate-400">({{ group.customers.length }})</span>
+                      </span>
+                      <ChevronRightIcon v-if="collapsedGroups[group.key]" class="h-4 w-4 text-slate-400" aria-hidden="true" />
+                      <ChevronDownIcon v-else class="h-4 w-4 text-slate-400" aria-hidden="true" />
                     </button>
                   </td>
                 </tr>
+
                 <template v-if="!collapsedGroups[group.key]">
                   <tr
                     v-for="customer in group.customers"
                     :key="customer.customer_id"
-                    :class="customer.paid ? '' : 'bg-amber-50/60'"
+                    :class="[
+                      'hover:bg-slate-50/70 transition-colors',
+                      !customer.paid ? 'bg-amber-50/20' : ''
+                    ]"
                   >
-                    <td class="table-cell">
-                      <p class="font-medium text-gray-900">{{ customer.name }}</p>
-                      <p class="text-xs text-gray-500">{{ customer.customer_id }}</p>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <p class="font-semibold text-slate-900 text-sm">{{ customer.name }}</p>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[11px] font-bold mt-0.5">
+                        {{ customer.customer_id }}
+                      </span>
                     </td>
-                    <td class="table-cell">{{ formatNumber(customer.quantity) }}</td>
-                    <td class="table-cell">₹{{ formatNumber(customer.totalAmount) }}</td>
-                    <td class="table-cell">₹{{ formatNumber(customer.paidAmount) }}</td>
-                    <td class="table-cell font-semibold" :class="customer.balance > 0 ? 'text-red-600' : 'text-green-700'">₹{{ formatNumber(customer.balance) }}</td>
-                    <td class="table-cell">
-                      <span :class="customer.paid ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'" class="inline-flex rounded-full px-2 py-1 text-xs font-medium">
-                        {{ customer.paid ? 'Yes' : 'No' }}
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 font-semibold text-right">
+                      {{ formatNumber(customer.quantity) }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900 font-bold text-right">
+                      ₹{{ formatNumber(customer.totalAmount) }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-emerald-700 font-bold text-right">
+                      ₹{{ formatNumber(customer.paidAmount) }}
+                    </td>
+                    <td
+                      class="px-6 py-4 whitespace-nowrap text-sm font-bold text-right"
+                      :class="customer.balance > 0 ? 'text-rose-600' : 'text-slate-400'"
+                    >
+                      ₹{{ formatNumber(customer.balance) }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                      <span
+                        :class="customer.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'"
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full mr-1.5" :class="customer.paid ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+                        {{ customer.paid ? 'Fully Paid' : 'Pending' }}
                       </span>
                     </td>
                   </tr>
                 </template>
               </template>
+
               <tr v-if="customerRows.length === 0">
-                <td colspan="6" class="px-6 py-10 text-center text-gray-500">No customers have purchased this product yet.</td>
+                <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+                  <div class="text-3xl mb-1.5">📦</div>
+                  <p class="font-medium text-slate-600 text-sm">No purchase records yet</p>
+                  <p class="text-xs text-slate-400 mt-0.5">This product hasn't been issued to any customer.</p>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -131,26 +224,27 @@ const customerRows = computed(() => {
       quantity: 0,
       totalAmount: 0,
       paidAmount: 0,
-      paid: true
     }
     row.quantity += numberValue(purchase.quantity)
     row.totalAmount += purchaseAmount(purchase)
     row.paidAmount += paidAmount(purchase)
-    row.paid = row.paid && Boolean(purchase.paid)
     grouped.set(purchase.customer_id, row)
   })
-  return [...grouped.values()].map(row => ({ ...row, balance: Math.max(0, row.totalAmount - row.paidAmount) }))
+  return [...grouped.values()].map(row => {
+    const balance = Math.max(0, row.totalAmount - row.paidAmount)
+    return { ...row, balance, paid: balance <= 0 }
+  })
 })
 
 const customerGroups = computed(() => [
   {
     key: 'unpaid',
-    label: 'Not Paid',
+    label: 'Unpaid / Pending Balance',
     customers: customerRows.value.filter(customer => !customer.paid)
   },
   {
     key: 'paid',
-    label: 'Paid',
+    label: 'Paid / Settled',
     customers: customerRows.value.filter(customer => customer.paid)
   }
 ].filter(group => group.customers.length > 0))
@@ -160,12 +254,12 @@ const toggleCustomerGroup = (groupKey) => {
 }
 
 const metrics = computed(() => [
-  { label: 'Total stock', value: numberValue(product.value?.quantity) + purchasedStock.value, color: 'text-violet-700' },
-  { label: 'Stock Sold out', value: purchasedStock.value, color: 'text-gray-900' },
-  { label: 'Stock balance', value: product.value?.quantity, color: 'text-green-700' },
-  { label: 'Customers', value: customerRows.value.length, integer: true, color: 'text-gray-900' },
-  { label: 'Total amount of sold stock', value: totalAmount.value, currency: true, color: 'text-gray-900' },
-  { label: 'Total balance due', value: totalBalance.value, currency: true, color: 'text-red-600' }
+  { label: 'Total Stock', value: numberValue(product.value?.quantity) + purchasedStock.value, color: 'text-violet-700', icon: '📦' },
+  { label: 'Stock Sold', value: purchasedStock.value, color: 'text-slate-900', icon: '📈' },
+  { label: 'Remaining Stock', value: product.value?.quantity, color: 'text-emerald-600', icon: '✨' },
+  { label: 'Customers', value: customerRows.value.length, integer: true, color: 'text-slate-900', icon: '👥' },
+  { label: 'Revenue Sold', value: totalAmount.value, currency: true, color: 'text-slate-900', icon: '💰' },
+  { label: 'Balance Due', value: totalBalance.value, currency: true, color: 'text-rose-600', icon: '⚠️' }
 ])
 
 onMounted(async () => {
@@ -184,13 +278,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-<style scoped>
-.table-heading {
-  @apply px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500;
-}
-
-.table-cell {
-  @apply px-4 py-3 text-sm;
-}
-</style>

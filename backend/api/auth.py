@@ -49,9 +49,21 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     user_id = payload.get("sub")
     if user_id is None:
         raise credentials_exception
-    user = db.query(models.User).filter(models.User.id == int(user_id)).first()
+    try:
+        parsed_user_id = int(user_id)
+    except (ValueError, TypeError):
+        raise credentials_exception
+
+    user = db.query(models.User).filter(models.User.id == parsed_user_id).first()
     if user is None:
         raise credentials_exception
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User account is inactive"
+        )
+    user.last_seen_at = datetime.utcnow()
+    db.commit()
     return user
 
 def get_current_user_optional(token: Optional[str] = None, db: Session = Depends(get_db)):
@@ -63,4 +75,11 @@ def get_current_user_optional(token: Optional[str] = None, db: Session = Depends
     user_id = payload.get("sub")
     if not user_id:
         return None
-    return db.query(models.User).filter(models.User.id == int(user_id)).first()
+    try:
+        parsed_user_id = int(user_id)
+    except (ValueError, TypeError):
+        return None
+    user = db.query(models.User).filter(models.User.id == parsed_user_id).first()
+    if user and user.is_active:
+        return user
+    return None

@@ -1,27 +1,77 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-.bg-gray-50 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(245 245 245);
+
+@layer base {
+  body {
+    @apply text-slate-900 antialiased;
+  }
 }
+
 @layer components {
+  /* Form Inputs */
+  .form-input {
+    @apply w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm shadow-violet-500/20;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-50 transition-all;
+  }
+  .btn-success {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm shadow-emerald-500/20;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm shadow-red-500/20;
+  }
+
+  /* Card */
+  .card {
+    @apply bg-white rounded-2xl shadow-sm border border-slate-100;
+  }
+  .card-header {
+    @apply px-6 py-5 border-b border-slate-100;
+  }
+  .card-body {
+    @apply p-6;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold;
+  }
+  .badge-success { @apply bg-emerald-100 text-emerald-700; }
+  .badge-warning { @apply bg-amber-100 text-amber-700; }
+  .badge-danger  { @apply bg-red-100 text-red-700; }
+  .badge-info    { @apply bg-blue-100 text-blue-700; }
+  .badge-purple  { @apply bg-violet-100 text-violet-700; }
+  .badge-gray    { @apply bg-slate-100 text-slate-600; }
+
+  /* Label */
+  .form-label {
+    @apply block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide;
+  }
+
+  /* Table */
   .table-container {
-    @apply overflow-auto max-h-[60vh] border border-gray-200 rounded-lg;
+    @apply overflow-auto max-h-[60vh];
   }
   .table-container table {
-    @apply min-w-full divide-y divide-gray-200;
+    @apply min-w-full;
   }
   .table-container thead {
-    @apply bg-gray-50 sticky top-0 z-10;
+    @apply bg-slate-50/80 sticky top-0 z-10;
   }
   .table-container thead th {
-    @apply px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap;
+    @apply px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap;
   }
   .table-container tbody {
-    @apply bg-white divide-y divide-gray-200;
+    @apply divide-y divide-slate-100;
   }
   .table-container tbody td {
-    @apply px-6 py-4 whitespace-nowrap text-sm text-gray-900;
+    @apply px-6 py-4 whitespace-nowrap text-sm text-slate-900;
   }
 }

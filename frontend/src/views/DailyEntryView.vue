@@ -1,186 +1,196 @@
 <template>
-  <div>
-    <div v-if="isExporting" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" role="status" aria-live="polite">
-      <div class="flex items-center gap-4 rounded-lg bg-white p-6 shadow-lg">
-        <svg class="h-6 w-6 animate-spin text-violet-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+  <div class="space-y-6">
+    <!-- Export Loading Overlay -->
+    <div v-if="isExporting" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+      <div class="flex items-center gap-4 rounded-2xl bg-white p-6 shadow-xl">
+        <svg class="h-6 w-6 animate-spin text-violet-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
-        <span class="text-sm text-gray-700">Exporting to Google Sheets...</span>
-      </div>
-    </div>
-    <h1 class="text-2xl font-bold text-gray-900 mb-6">Daily Milk Collection Entry</h1>
-
-    <div class="bg-white rounded-xl shadow p-6 mb-6">
-      <h3 class="text-lg font-semibold text-gray-900 mb-4">New Entry</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
-          <input
-            type="date"
-            v-model="newEntry.date"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Session</label>
-          <select
-            v-model="newEntry.session"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          >
-            <option value="AM">Morning (AM)</option>
-            <option value="PM">Evening (PM)</option>
-          </select>
-        </div>
-        <div class="lg:col-span-2">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Customer</label>
-          <select
-            v-model="newEntry.customer_id"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          >
-            <option value="">Select Customer</option>
-            <option v-for="c in store.milkCustomerOptions" :key="c.value" :value="c.value">
-              {{ c.label }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Qty (L)</label>
-          <input
-            type="number"
-            step="0.1"
-            v-model.number="newEntry.quantity"
-            @input="calculateAmount"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Rate (₹)</label>
-          <input
-            type="number"
-            v-model.number="newEntry.rate"
-            @input="calculateAmount"
-            class="w-full rounded-lg border-gray-300 border px-3 py-2 text-sm focus:ring-violet-500 focus:border-violet-500"
-          />
-        </div>
-      </div>
-      <div class="mt-4 flex items-center justify-between">
-        <div class="text-lg font-semibold text-gray-900">
-          Amount: ₹{{ newEntry.amount.toFixed(2) }}
-        </div>
-        <div class="flex gap-3">
-          <button
-            @click="resetForm"
-            class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Clear
-          </button>
-          <button
-            @click="saveEntry"
-            :disabled="!isValid"
-            class="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50"
-          >
-            Save Entry
-          </button>
-        </div>
+        <span class="text-sm font-medium text-slate-700">Exporting to Google Sheets...</span>
       </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow overflow-hidden">
-      <div
-        class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <h3 class="text-lg font-semibold text-gray-900">Recent Entries</h3>
-        <div class="flex gap-3">
+    <!-- Page Header -->
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Daily Milk Entry</h1>
+      <p class="text-sm text-slate-500 mt-0.5">Record individual customer milk collections</p>
+    </div>
+
+    <!-- New Entry Form -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm">📝</div>
+        <h3 class="text-base font-semibold text-slate-900">New Entry</h3>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Date</label>
+            <input
+              type="date"
+              v-model="newEntry.date"
+              :max="today"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Session</label>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                @click="newEntry.session = 'AM'"
+                :class="['flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all', newEntry.session === 'AM' ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm shadow-emerald-500/30' : 'border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-600']"
+              >
+                🌅 AM
+              </button>
+              <button
+                type="button"
+                @click="newEntry.session = 'PM'"
+                :class="['flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all', newEntry.session === 'PM' ? 'bg-amber-500 border-amber-500 text-white shadow-sm shadow-amber-500/30' : 'border-slate-200 text-slate-600 hover:border-amber-300 hover:text-amber-600']"
+              >
+                🌇 PM
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Customer</label>
+            <select
+              v-model="newEntry.customer_id"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition bg-white"
+            >
+              <option value="">— Select Customer —</option>
+              <option v-for="c in store.milkCustomerOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Quantity (L)</label>
+            <input
+              type="number"
+              step="0.1"
+              v-model.number="newEntry.quantity"
+              @input="calculateAmount"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+              placeholder="0.0"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Rate (₹/L)</label>
+            <input
+              type="number"
+              v-model.number="newEntry.rate"
+              @input="calculateAmount"
+              class="w-full rounded-xl border-slate-200 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+            />
+          </div>
+        </div>
+
+        <!-- Amount preview + actions -->
+        <div class="mt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-5 border-t border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="text-2xl font-bold text-slate-900">₹{{ newEntry.amount.toFixed(2) }}</div>
+            <div class="text-sm text-slate-500">Total Amount</div>
+          </div>
+          <div class="flex gap-3">
+            <button
+              @click="resetForm"
+              class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all"
+            >
+              Clear
+            </button>
+            <button
+              @click="saveEntry"
+              :disabled="!isValid"
+              class="px-6 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm shadow-violet-500/20"
+            >
+              Save Entry
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Entries -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">Recent Entries</h3>
+          <p class="text-sm text-slate-500 mt-0.5">{{ store.entries.length }} record{{ store.entries.length === 1 ? '' : 's' }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
           <select
             v-model="filterSession"
             @change="loadEntries"
-            class="rounded-lg border-gray-300 border px-3 py-2 text-sm"
+            class="rounded-xl border-slate-200 border px-3 py-2 text-sm text-slate-700 focus:ring-2 focus:ring-violet-500 outline-none bg-white"
           >
             <option value="">All Sessions</option>
-            <option value="AM">AM</option>
-            <option value="PM">PM</option>
+            <option value="AM">🌅 Morning (AM)</option>
+            <option value="PM">🌇 Evening (PM)</option>
           </select>
           <input
             type="date"
             v-model="filterFromDate"
+            :max="today"
             @change="loadEntries"
-            class="rounded-lg border-gray-300 border px-3 py-2 text-sm"
-          />
-          <input disabled style="display: none;"
-            type="date"
-            v-model="filterToDate"
-            @change="loadEntries"
-            class="rounded-lg border-gray-300 border px-3 py-2 text-sm"
+            class="rounded-xl border-slate-200 border px-3 py-2 text-sm focus:ring-2 focus:ring-violet-500 outline-none transition"
           />
           <button
             @click="exportEntries"
             :disabled="isExporting"
-            class="rounded-lg bg-violet-600 text-white px-3 py-2 text-sm font-medium hover:bg-violet-700"
+            class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50"
           >
-            {{ isExporting ? 'Exporting...' : 'Export to Google Sheets' }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            {{ isExporting ? 'Exporting...' : 'Export' }}
           </button>
         </div>
       </div>
-      <div :class="store.entries.length > 20 ? 'max-h-96 overflow-y-auto' : ''">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50 sticky top-0 z-10">
-          <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-              Session
-            </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-              Customer
-            </th>
-            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Qty</th>
-            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Rate</th>
-            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-              Amount
-            </th>
-            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase"></th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="entry in store.entries" :key="entry.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              {{ formatDate(entry.date) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span
-                :class="[
-                  'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
-                  entry.session === 'AM' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
-                ]"
-              >
-                {{ entry.session }}
-              </span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              {{ entry.customer?.name || entry.customer_id }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-              {{ entry.quantity }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-              {{ entry.rate }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-              ₹{{ entry.amount }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-              <button @click="removeEntry(entry.id)" class="text-red-600 hover:text-red-900">
-                Delete
-              </button>
-            </td>
-          </tr>
-          <tr v-if="store.entries.length === 0">
-            <td colspan="7" class="px-6 py-12 text-center text-gray-500">No entries found</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" :class="store.entries.length > 20 ? 'max-h-[520px] overflow-y-auto' : ''">
+        <table class="min-w-full">
+          <thead class="bg-slate-50/80 sticky top-0 z-10">
+            <tr>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Session</th>
+              <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
+              <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Qty (L)</th>
+              <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Rate (₹)</th>
+              <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Amount (₹)</th>
+              <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-for="entry in store.entries" :key="entry.id" class="hover:bg-slate-50/70 transition-colors group">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{{ formatDate(entry.date) }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span :class="['inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold', entry.session === 'AM' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700']">
+                  {{ entry.session === 'AM' ? '🌅' : '🌇' }} {{ entry.session }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">{{ entry.customer?.name || entry.customer_id }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 text-right font-medium">{{ entry.quantity }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 text-right">₹{{ entry.rate }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-violet-700 text-right font-bold">₹{{ entry.amount }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-right">
+                <button
+                  @click="removeEntry(entry.id)"
+                  class="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100 transition-all"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+            <tr v-if="store.entries.length === 0">
+              <td colspan="7" class="px-6 py-16 text-center">
+                <div class="text-4xl mb-3">📝</div>
+                <p class="text-slate-500 font-medium">No entries found</p>
+                <p class="text-slate-400 text-sm mt-1">Add your first entry using the form above</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
   </div>
 </template>
 
@@ -191,6 +201,7 @@ import { useToast } from 'vue-toastification'
 import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://milkcollectionapi.onrender.com/api/v1'
+const today = new Date().toISOString().split('T')[0]
 
 const store = useMilkStore()
 const toast = useToast()
@@ -205,8 +216,8 @@ const newEntry = ref({
 })
 
 const filterSession = ref('')
-const filterFromDate = ref(new Date())
-const filterToDate = ref(new Date())
+const filterFromDate = ref(today)
+const filterToDate = ref(today)
 const isExporting = ref(false)
 
 const isValid = computed(() => {
@@ -251,7 +262,6 @@ const loadEntries = () => {
     params.from_date = filterFromDate.value
     params.to_date = filterFromDate.value
   }
-  //if (filterToDate.value) params.to_date = filterToDate.value
   store.fetchEntries(params)
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <nav class="bg-violet-900 text-white">
+  <nav class="sticky top-0 z-40 bg-violet-900 text-white shadow-md">
     <div class="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
         <div class="flex items-center gap-3">

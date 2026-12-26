@@ -12,6 +12,7 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(default=True)
     full_name: Mapped[str] = mapped_column(String(100))
+    last_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
 class Customer(Base):
     __tablename__ = "customers"
@@ -38,7 +39,7 @@ class DailyEntry(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     date: Mapped[Date] = mapped_column(Date, index=True)
     session: Mapped[str] = mapped_column(String(10))
-    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.customer_id"))
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.customer_id"), index=True)
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     rate: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
@@ -48,9 +49,9 @@ class DailyEntry(Base):
 class PaymentRecord(Base):
     __tablename__ = "payment_records"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.customer_id"))
-    from_date: Mapped[Date] = mapped_column(Date)
-    end_date: Mapped[Date] = mapped_column(Date)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.customer_id"), index=True)
+    from_date: Mapped[Date] = mapped_column(Date, index=True)
+    end_date: Mapped[Date] = mapped_column(Date, index=True)
     recorded_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     status: Mapped[str] = mapped_column(String(50), default="Pending")
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
